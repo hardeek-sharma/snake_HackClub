@@ -1,5 +1,27 @@
+from collections import deque
+
+UP = (1, 0)
+DOWN = (-1, 0)
+LEFT = (0, -1)
+RIGHT = (0, 1)
+
+
 class Snake:
-    pass
+    def __init__(self, init_body, init_direction):
+        self.body = deque()
+
+        self.body.extendleft(init_body)
+        self.direction = init_direction
+
+    def take_step(self, position):
+        self.body.append(position)
+        self.body.popleft()
+
+    def set_direction(self, direction):
+        self.direction = direction
+
+    def head(self):
+        return self.body[-1]
 
 
 class Apple:
@@ -7,9 +29,15 @@ class Apple:
 
 
 class Game:
+    body_char = "O"
+    head_char = "X"
+    empty_char = " "
+
     def __init__(self, height, width):
         self.height = height
         self.width = width
+
+        self.snake = Snake([(0, 0), (1, 0), (2, 0), (3, 0)], RIGHT)
 
     def board_matrix(self):
         board_render = []
@@ -23,24 +51,31 @@ class Game:
     def render(self):
         matrix = self.board_matrix()
 
-        print("Height:", self.height)
-        print("Width:", self.width)
-        print("-", "-" * self.width * 3, "-", sep="")
-        for row in matrix:
+        print("+", "-" * self.width * 2, "+", sep="")
+        for y in range(self.height):
             print("|", end="")
 
-            for element in row:
-                print(" ", end="")
+            for x in range(self.width):
+                print(self.empty_char, end="")
 
-                if element is None:
+                if (y, x) == self.snake.head():
+                    print(self.head_char, end="")
+                elif (y, x) in self.snake.body:
+                    print(self.body_char, end="")
+                else:
                     print(" ", end="")
 
-                print(" ", end="")
+                # print(" ", end="")
 
             print("|")
 
-        print("-", "-" * self.width * 3, "-", sep="")
+        print("+", "-" * self.width * 2, "+", sep="")
 
 
 g = Game(10, 10)
+g.render()
+
+g.snake.take_step((0, 1))
+g.snake.take_step((0, 2))
+
 g.render()
