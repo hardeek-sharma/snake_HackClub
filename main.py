@@ -65,17 +65,19 @@ class Game:
                 else:
                     print(" ", end="")
 
-                # print(" ", end="")
-
             print("|")
 
         print("+", "-" * self.width * 2, "+", sep="")
 
 
-g = Game(10, 10)
-g.render()
+def get_direction():
+    while True:
+        value = input("Direction to move (WASD): ")
+        if value in "WASDwasd":
+            return value
+        else:
+            print("\033[31m Type W, A, S, or D. Nothing else \033[0m")
 
-g.snake.take_step((0, 1))
-g.snake.take_step((0, 2))
 
-g.render()
+if __name__ == '__main__':
+    get_direction()
