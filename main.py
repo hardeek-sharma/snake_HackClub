@@ -1,7 +1,7 @@
 from collections import deque
 
-UP = (1, 0)
-DOWN = (-1, 0)
+UP = (-1, 0)
+DOWN = (1, 0)
 LEFT = (0, -1)
 RIGHT = (0, 1)
 
@@ -37,7 +37,7 @@ class Game:
         self.height = height
         self.width = width
 
-        self.snake = Snake([(0, 0), (1, 0), (2, 0), (3, 0)], RIGHT)
+        self.snake = Snake([(0, 0), (1, 0), (2, 0), (3, 0)], UP)
 
     def board_matrix(self):
         board_render = []
@@ -73,11 +73,81 @@ class Game:
 def get_direction():
     while True:
         value = input("Direction to move (WASD): ")
-        if value in "WASDwasd":
-            return value
+        if value in "WASDwasd" and len(value) == 1:
+            break
         else:
             print("\033[31m Type W, A, S, or D. Nothing else \033[0m")
 
+    if value in "Ww":
+        return UP
+    if value in "Aa":
+        return LEFT
+    if value in "Ss":
+        return DOWN
+    if value in "Dd":
+        return RIGHT
+    return None
+
+
+def valid_direction(direction, snake):
+    if snake.direction == UP:
+        if direction == DOWN:
+            return False
+        return True
+
+    if snake.direction == LEFT:
+        if direction == RIGHT:
+            return False
+        return True
+
+    if snake.direction == DOWN:
+        if direction == UP:
+            return False
+        return True
+
+    if snake.direction == RIGHT:
+        if direction == LEFT:
+            return False
+        return True
+
+    return None
+
+
+def is_death_move(coords, game):
+    if coords in game.snake.body:
+        return True
+
+    if coords[0] < 0 or coords[0] == game.height:
+        return True
+
+    if coords[1] < 0 or coords[1] == game.width:
+        return True
+
+    return False
+
+
+def run_game():
+    game = Game(10, 10)
+    game.render()
+    while True:
+        snake_direction = get_direction()
+        while not valid_direction(snake_direction, game.snake):
+            snake_direction = get_direction()
+
+        game.snake.direction = snake_direction
+        head_coords = game.snake.head()
+        new_coords = (head_coords[0] + snake_direction[0], head_coords[1] + snake_direction[1])
+
+        if is_death_move(new_coords, game):
+            print("YOU DIED!")
+            return
+
+        game.snake.take_step(new_coords)
+
+
+
+        game.render()
+
 
 if __name__ == '__main__':
-    get_direction()
+    run_game()
