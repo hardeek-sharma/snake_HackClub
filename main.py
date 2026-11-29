@@ -1,4 +1,6 @@
 from collections import deque
+import random
+from types import coroutine
 
 UP = (-1, 0)
 DOWN = (1, 0)
@@ -10,12 +12,15 @@ class Snake:
     def __init__(self, init_body, init_direction):
         self.body = deque()
 
-        self.body.extendleft(init_body)
+        self.body.extend(init_body)
         self.direction = init_direction
 
     def take_step(self, position):
         self.body.append(position)
         self.body.popleft()
+
+    def take_step_and_eat(self, position):
+        self.body.append(position)
 
     def set_direction(self, direction):
         self.direction = direction
@@ -25,7 +30,10 @@ class Snake:
 
 
 class Apple:
-    pass
+    symbol = "*"
+    def __init__(self, coordinate):
+        self.coordinate = coordinate
+        self.on_board = True
 
 
 class Game:
@@ -37,7 +45,11 @@ class Game:
         self.height = height
         self.width = width
 
-        self.snake = Snake([(0, 0), (1, 0), (2, 0), (3, 0)], UP)
+        self.middle_path = height // 2
+
+        self.snake = Snake([(self.middle_path, 0), (self.middle_path, 1), (self.middle_path, 2), (self.middle_path, 3)], RIGHT)
+
+        self.apple = Apple((self.middle_path, 6))
 
     def board_matrix(self):
         board_render = []
@@ -62,12 +74,23 @@ class Game:
                     print(self.head_char, end="")
                 elif (y, x) in self.snake.body:
                     print(self.body_char, end="")
+                elif (y, x) == self.apple.coordinate:
+                    print(self.apple.symbol, end="")
                 else:
                     print(" ", end="")
 
             print("|")
 
         print("+", "-" * self.width * 2, "+", sep="")
+
+    def place_apple(self):
+        coordinates = []
+        for y in range(self.height):
+            for x in range(self.width):
+                if (y, x) not in self.snake.body:
+                    coordinates.append((y, x))
+
+        self.apple.coordinate = random.choice(coordinates)
 
 
 def get_direction():
@@ -126,8 +149,16 @@ def is_death_move(coords, game):
     return False
 
 
+def on_apple(coord, game):
+    if coord == game.apple.coordinate:
+        return True
+
+    return False
+
+
 def run_game():
-    game = Game(10, 10)
+    score = 0
+    game = Game(11, 10)
     game.render()
     while True:
         snake_direction = get_direction()
@@ -139,10 +170,16 @@ def run_game():
         new_coords = (head_coords[0] + snake_direction[0], head_coords[1] + snake_direction[1])
 
         if is_death_move(new_coords, game):
+            print(f"SCORE: {score}")
             print("YOU DIED!")
             return
 
-        game.snake.take_step(new_coords)
+        if on_apple(new_coords, game):
+            score += 1
+            game.snake.take_step_and_eat(new_coords)
+            game.place_apple()
+        else:
+            game.snake.take_step(new_coords)
 
 
 
