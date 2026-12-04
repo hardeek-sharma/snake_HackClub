@@ -83,6 +83,44 @@ class Game:
 
         print("+", "-" * self.width * 2, "+", sep="")
 
+    def get_render(self):
+        matrix = self.board_matrix()
+        board = []
+
+        # print("+", "-" * self.width * 2, "+", sep="")
+        board.append(f"+{"-"*self.width*2}+")
+        for y in range(self.height):
+            row = ""
+            # print("|", end="")
+            row += "|"
+
+            for x in range(self.width):
+                # print(self.empty_char, end="")
+                row += self.empty_char
+
+                if (y, x) == self.snake.head():
+                    # print(self.head_char, end="")
+                    row += self.head_char
+                elif (y, x) in self.snake.body:
+                    # print(self.body_char, end="")
+                    row += self.body_char
+                elif (y, x) == self.apple.coordinate:
+                    # print(self.apple.symbol, end="")
+                    row += self.apple.symbol
+                else:
+                    # print(" ", end="")
+                    row += " "
+
+            # print("|")
+            row += "|"
+
+            board.append(row)
+
+        # print("+", "-" * self.width * 2, "+", sep="")
+        board.append(f"+{"-" * self.width * 2}+")
+
+        return board
+
     def place_apple(self):
         coordinates = []
         for y in range(self.height):
@@ -96,6 +134,25 @@ class Game:
 def get_direction():
     while True:
         value = input("Direction to move (WASD): ")
+        if value in "WASDwasd" and len(value) == 1:
+            break
+        else:
+            print("\033[31m Type W, A, S, or D. Nothing else \033[0m")
+
+    if value in "Ww":
+        return UP
+    if value in "Aa":
+        return LEFT
+    if value in "Ss":
+        return DOWN
+    if value in "Dd":
+        return RIGHT
+    return None
+
+
+def get_direction_curses(stdscr: curses.window):
+    while True:
+        value = chr(stdscr.getch())
         if value in "WASDwasd" and len(value) == 1:
             break
         else:
@@ -156,26 +213,37 @@ def on_apple(coord, game):
     return False
 
 
-def run_game():
+def print_curses(stdscr: curses.window, board):
+    for i, row in enumerate(board):
+        stdscr.addstr(i, 0, row)
+
+    # stdscr.getch()
+
+
+def run_game(stdscr: curses.window):
     score = 0
+    continuous_game = True
     game = Game(11, 10)
-    game.render()
+    stdscr.addstr(game.height + 2, 0, f"SCORE: {score}")
+    # game.render()
+    print_curses(stdscr, game.get_render())
     while True:
-        snake_direction = get_direction()
+        snake_direction = get_direction_curses(stdscr)
         while not valid_direction(snake_direction, game.snake):
-            snake_direction = get_direction()
+            snake_direction = get_direction_curses(stdscr)
 
         game.snake.direction = snake_direction
         head_coords = game.snake.head()
         new_coords = (head_coords[0] + snake_direction[0], head_coords[1] + snake_direction[1])
 
         if is_death_move(new_coords, game):
-            print(f"SCORE: {score}")
-            print("YOU DIED!")
+            stdscr.addstr(game.height + 3, 0, "YOU DIED!")
+            stdscr.getch()
             return
 
         if on_apple(new_coords, game):
             score += 1
+            stdscr.addstr(game.height + 2, 0, f"SCORE: {score}")
             game.snake.take_step_and_eat(new_coords)
             game.place_apple()
         else:
@@ -183,8 +251,10 @@ def run_game():
 
 
 
-        game.render()
+        # game.render()
+        print_curses(stdscr, game.get_render())
 
 
 if __name__ == '__main__':
-    run_game()
+    # run_game()
+    curses.wrapper(run_game)
