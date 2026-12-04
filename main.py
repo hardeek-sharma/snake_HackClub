@@ -1,6 +1,6 @@
 from collections import deque
 import random
-from types import coroutine
+import curses
 
 UP = (-1, 0)
 DOWN = (1, 0)
