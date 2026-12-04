@@ -60,55 +60,24 @@ class Game:
             board_render.append(row_render)
         return board_render
 
-    def render(self):
-        matrix = self.board_matrix()
-
-        print("+", "-" * self.width * 2, "+", sep="")
-        for y in range(self.height):
-            print("|", end="")
-
-            for x in range(self.width):
-                print(self.empty_char, end="")
-
-                if (y, x) == self.snake.head():
-                    print(self.head_char, end="")
-                elif (y, x) in self.snake.body:
-                    print(self.body_char, end="")
-                elif (y, x) == self.apple.coordinate:
-                    print(self.apple.symbol, end="")
-                else:
-                    print(" ", end="")
-
-            print("|")
-
-        print("+", "-" * self.width * 2, "+", sep="")
-
     def get_render(self):
         matrix = self.board_matrix()
-        board = []
+        board = [f"+{"-" * self.width * 2}+"]
 
-        # print("+", "-" * self.width * 2, "+", sep="")
-        board.append(f"+{"-"*self.width*2}+")
         for y in range(self.height):
             row = ""
-            # print("|", end="")
             row += "|"
 
             for x in range(self.width):
-                # print(self.empty_char, end="")
                 row += self.empty_char
 
                 if (y, x) == self.snake.head():
-                    # print(self.head_char, end="")
                     row += self.head_char
                 elif (y, x) in self.snake.body:
-                    # print(self.body_char, end="")
                     row += self.body_char
                 elif (y, x) == self.apple.coordinate:
-                    # print(self.apple.symbol, end="")
                     row += self.apple.symbol
                 else:
-                    # print(" ", end="")
                     row += " "
 
             # print("|")
@@ -116,7 +85,6 @@ class Game:
 
             board.append(row)
 
-        # print("+", "-" * self.width * 2, "+", sep="")
         board.append(f"+{"-" * self.width * 2}+")
 
         return board
@@ -129,25 +97,6 @@ class Game:
                     coordinates.append((y, x))
 
         self.apple.coordinate = random.choice(coordinates)
-
-
-def get_direction():
-    while True:
-        value = input("Direction to move (WASD): ")
-        if value in "WASDwasd" and len(value) == 1:
-            break
-        else:
-            print("\033[31m Type W, A, S, or D. Nothing else \033[0m")
-
-    if value in "Ww":
-        return UP
-    if value in "Aa":
-        return LEFT
-    if value in "Ss":
-        return DOWN
-    if value in "Dd":
-        return RIGHT
-    return None
 
 
 def get_direction_curses(stdscr: curses.window):
@@ -217,15 +166,12 @@ def print_curses(stdscr: curses.window, board):
     for i, row in enumerate(board):
         stdscr.addstr(i, 0, row)
 
-    # stdscr.getch()
-
 
 def run_game(stdscr: curses.window):
     score = 0
     continuous_game = True
     game = Game(11, 10)
     stdscr.addstr(game.height + 2, 0, f"SCORE: {score}")
-    # game.render()
     print_curses(stdscr, game.get_render())
     while True:
         snake_direction = get_direction_curses(stdscr)
@@ -249,12 +195,8 @@ def run_game(stdscr: curses.window):
         else:
             game.snake.take_step(new_coords)
 
-
-
-        # game.render()
         print_curses(stdscr, game.get_render())
 
 
 if __name__ == '__main__':
-    # run_game()
     curses.wrapper(run_game)
