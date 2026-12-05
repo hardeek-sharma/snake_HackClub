@@ -159,7 +159,7 @@ def run_game_continuously(stdscr: curses.window):
     while True:
         stdscr.refresh()
 
-        stdscr.timeout(30000)
+        stdscr.timeout(300)
         snake_direction = stdscr.getch()
         if snake_direction != -1:
             snake_direction = chr(snake_direction)
