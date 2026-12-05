@@ -168,9 +168,9 @@ def run_game_continuously(stdscr: curses.window):
     if speed == 0:
         stdscr.timeout(-1)
     elif speed == 1:
-        stdscr.timeout(1000)
-    elif speed == 2:
         stdscr.timeout(500)
+    elif speed == 2:
+        stdscr.timeout(250)
     elif speed == 3:
         stdscr.timeout(100)
     elif speed == 4:
