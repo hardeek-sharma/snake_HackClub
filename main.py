@@ -49,7 +49,7 @@ class Game:
 
         self.snake = Snake([(self.middle_path, 0), (self.middle_path, 1), (self.middle_path, 2), (self.middle_path, 3)], RIGHT)
 
-        self.apple = Apple((self.middle_path, 6))
+        self.apple = Apple((self.middle_path, max(6, self.width // 2)))
 
     def get_render(self):
         board = [f"+{'-' * self.width * 2}+"]
@@ -159,7 +159,7 @@ def run_game_continuously(stdscr: curses.window):
     while True:
         stdscr.refresh()
 
-        stdscr.timeout(300)
+        stdscr.timeout(30000)
         snake_direction = stdscr.getch()
         if snake_direction != -1:
             snake_direction = chr(snake_direction)
