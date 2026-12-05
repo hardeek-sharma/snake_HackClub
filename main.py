@@ -150,16 +150,38 @@ def print_curses(stdscr: curses.window, board):
         stdscr.addstr(i, 0, row)
 
 
+def get_speed(stdscr: curses.window):
+    stdscr.clear()
+    stdscr.addstr(0,0, "(0.Stop - 1.Slow - 2.Medium - 3.Fast - 4.Flash)")
+    stdscr.addstr(1, 0, "What speed would you like the snake to be: ")
+    while True:
+        key = stdscr.getkey()
+        if key in "01234":
+            return int(key)
+
+
 def run_game_continuously(stdscr: curses.window):
     score = 0
     height, width = stdscr.getmaxyx()
+
+    speed = get_speed(stdscr)
+    if speed == 0:
+        stdscr.timeout(-1)
+    elif speed == 1:
+        stdscr.timeout(1000)
+    elif speed == 2:
+        stdscr.timeout(500)
+    elif speed == 3:
+        stdscr.timeout(100)
+    elif speed == 4:
+        stdscr.timeout(50)
+
     game = Game(height - 4, width // 2 - 1)
-    stdscr.addstr(game.height + 2, 0, f"SCORE: {score}")
     print_curses(stdscr, game.get_render())
+    stdscr.addstr(game.height + 2, 0, f"SCORE: {score}")
     while True:
         stdscr.refresh()
 
-        stdscr.timeout(300)
         snake_direction = stdscr.getch()
         if snake_direction != -1:
             snake_direction = chr(snake_direction)
