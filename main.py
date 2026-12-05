@@ -152,7 +152,8 @@ def print_curses(stdscr: curses.window, board):
 
 def run_game_continuously(stdscr: curses.window):
     score = 0
-    game = Game(10, 10)
+    height, width = stdscr.getmaxyx()
+    game = Game(height - 4, width // 2 - 1)
     stdscr.addstr(game.height + 2, 0, f"SCORE: {score}")
     stdscr.nodelay(True)
     print_curses(stdscr, game.get_render())
