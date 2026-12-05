@@ -51,17 +51,7 @@ class Game:
 
         self.apple = Apple((self.middle_path, 6))
 
-    def board_matrix(self):
-        board_render = []
-        for i in range(self.height):
-            row_render = []
-            for j in range(self.width):
-                row_render.append(None)
-            board_render.append(row_render)
-        return board_render
-
     def get_render(self):
-        matrix = self.board_matrix()
         board = [f"+{"-" * self.width * 2}+"]
 
         for y in range(self.height):
@@ -99,21 +89,14 @@ class Game:
         self.apple.coordinate = random.choice(coordinates)
 
 
-def get_direction_curses(stdscr: curses.window):
-    while True:
-        value = chr(stdscr.getch())
-        if value in "WASDwasd" and len(value) == 1:
-            break
-        else:
-            print("\033[31m Type W, A, S, or D. Nothing else \033[0m")
-
-    if value in "Ww":
+def convert_to_direction(letter_direction):
+    if letter_direction in "Ww":
         return UP
-    if value in "Aa":
+    if letter_direction in "Aa":
         return LEFT
-    if value in "Ss":
+    if letter_direction in "Ss":
         return DOWN
-    if value in "Dd":
+    if letter_direction in "Dd":
         return RIGHT
     return None
 
@@ -167,25 +150,37 @@ def print_curses(stdscr: curses.window, board):
         stdscr.addstr(i, 0, row)
 
 
-def run_game(stdscr: curses.window):
+def run_game_continuously(stdscr: curses.window):
     score = 0
-    continuous_game = True
-    game = Game(11, 10)
+    game = Game(10, 10)
     stdscr.addstr(game.height + 2, 0, f"SCORE: {score}")
+    stdscr.nodelay(True)
     print_curses(stdscr, game.get_render())
     while True:
-        snake_direction = get_direction_curses(stdscr)
-        while not valid_direction(snake_direction, game.snake):
-            snake_direction = get_direction_curses(stdscr)
+        stdscr.refresh()
 
-        game.snake.direction = snake_direction
+        stdscr.timeout(300)
+        snake_direction = stdscr.getch()
+        if snake_direction != -1:
+            snake_direction = chr(snake_direction)
+            snake_direction = convert_to_direction(snake_direction)
+
+            if not valid_direction(snake_direction, game.snake):
+                snake_direction = game.snake.direction
+            else:
+                game.snake.set_direction(snake_direction)
+        else:
+            snake_direction = game.snake.direction
+
+
         head_coords = game.snake.head()
         new_coords = (head_coords[0] + snake_direction[0], head_coords[1] + snake_direction[1])
 
         if is_death_move(new_coords, game):
             stdscr.addstr(game.height + 3, 0, "YOU DIED!")
+            stdscr.nodelay(False)
             stdscr.getch()
-            return
+            break
 
         if on_apple(new_coords, game):
             score += 1
@@ -198,5 +193,6 @@ def run_game(stdscr: curses.window):
         print_curses(stdscr, game.get_render())
 
 
+
 if __name__ == '__main__':
-    curses.wrapper(run_game)
+    curses.wrapper(run_game_continuously)
