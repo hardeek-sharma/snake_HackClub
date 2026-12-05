@@ -1,12 +1,16 @@
 # snake_HackClub
 A game of snake that runs in the terminal
-   
-The program makes a board the size of the terminal window and sets up a snake and an apple in the middle.  
+
+The program starts by asking the user for the speed of their snake.   
+Then it makes a board the size of the terminal window and sets up a snake and an apple in the middle.  
 The snake starts out by going to the right but the user can change it's direction by pressing w, a, s, or d  
 which moves the snake up, left, down, and right.  If the user guides the snake to the wall or to it's own body,  
 the snake will die and the score, amount of apples eaten, will be displayed.
 
 ## EXAMPLE  
+Starting Inquiry  
+<img src="https://imgur.com/GJsb98L.jpeg" width="700">  
+
 Starting Board  
 <img src="https://imgur.com/kgPekb7.jpeg" width="700">  
   
