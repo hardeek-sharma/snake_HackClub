@@ -52,7 +52,7 @@ class Game:
         self.apple = Apple((self.middle_path, 6))
 
     def get_render(self):
-        board = [f"+{"-" * self.width * 2}+"]
+        board = [f"+{'-' * self.width * 2}+"]
 
         for y in range(self.height):
             row = ""
@@ -75,7 +75,7 @@ class Game:
 
             board.append(row)
 
-        board.append(f"+{"-" * self.width * 2}+")
+        board.append(f"+{'-' * self.width * 2}+")
 
         return board
 
@@ -155,7 +155,6 @@ def run_game_continuously(stdscr: curses.window):
     height, width = stdscr.getmaxyx()
     game = Game(height - 4, width // 2 - 1)
     stdscr.addstr(game.height + 2, 0, f"SCORE: {score}")
-    stdscr.nodelay(True)
     print_curses(stdscr, game.get_render())
     while True:
         stdscr.refresh()
@@ -165,6 +164,8 @@ def run_game_continuously(stdscr: curses.window):
         if snake_direction != -1:
             snake_direction = chr(snake_direction)
             snake_direction = convert_to_direction(snake_direction)
+            if snake_direction is None:
+                snake_direction = game.snake.direction
 
             if not valid_direction(snake_direction, game.snake):
                 snake_direction = game.snake.direction
@@ -178,8 +179,8 @@ def run_game_continuously(stdscr: curses.window):
         new_coords = (head_coords[0] + snake_direction[0], head_coords[1] + snake_direction[1])
 
         if is_death_move(new_coords, game):
+            stdscr.timeout(-1)
             stdscr.addstr(game.height + 3, 0, "YOU DIED!")
-            stdscr.nodelay(False)
             stdscr.getch()
             break
 
